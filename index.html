@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Debate Arena</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#212121;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px}
+button,input{font:inherit}
+.layout{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:280px;background:#171717;display:flex;flex-direction:column;flex-shrink:0;border-right:1px solid #2f2f2f}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:16px 14px 10px}
+.sb-logo-icon{width:32px;height:32px;background:#10a37f;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+.sb-logo-txt{font-size:15px;font-weight:600}
+.sb-new{margin:6px 10px 10px;padding:10px 12px;border:1px solid #3a3a3a;border-radius:10px;cursor:pointer;font-size:13px;color:#aaa;display:flex;align-items:center;gap:8px;background:transparent;transition:.15s;width:calc(100% - 20px)}
+.sb-new:hover{background:#2a2a2a;color:#ececec}
+.sb-label{padding:10px 14px 6px;font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.07em}
+.history{padding:0 8px 12px;overflow:auto;min-height:0}
+.history::-webkit-scrollbar{width:6px}
+.history::-webkit-scrollbar-thumb{background:#333;border-radius:4px}
+.sb-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin:2px 0;border-radius:10px;cursor:pointer;color:#9aa0a6;transition:.15s}
+.sb-item:hover,.sb-item.on{background:#2a2a2a;color:#ececec}
+.sb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.sb-meta{min-width:0;display:flex;flex-direction:column;gap:3px}
+.sb-topic{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.sb-sub{font-size:11px;color:#666}
+.empty-history{color:#666;font-size:12px;padding:8px 12px;line-height:1.5}
+.sb-foot{margin-top:auto;border-top:1px solid #2f2f2f;padding:12px}
+.sb-user{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:default}
+.sb-ava{width:30px;height:30px;border-radius:50%;background:#5865f2;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{height:50px;background:#212121;border-bottom:1px solid #2f2f2f;display:flex;align-items:center;padding:0 20px;flex-shrink:0;gap:10px}
+.model-pill{background:#2f2f2f;border:1px solid #3a3a3a;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;color:#ececec}
+.topbar-topic{color:#888;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{margin-left:auto;display:flex;gap:8px}
+.tb-btn{width:34px;height:34px;background:transparent;border:1px solid #3a3a3a;border-radius:8px;cursor:pointer;color:#888;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.15s}
+.tb-btn:hover{background:#2f2f2f;color:#ececec}
+
+.chat{flex:1;overflow-y:auto;min-height:0}
+.chat::-webkit-scrollbar{width:6px}
+.chat::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:3px}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:40px 20px;gap:16px;text-align:center}
+.wlc-icon{font-size:42px}
+.wlc-h{font-size:26px;font-weight:600}
+.wlc-sub{font-size:14px;color:#888;max-width:520px;line-height:1.7}
+.wlc-note{font-size:12px;color:#666;background:#262626;border:1px solid #333;padding:10px 14px;border-radius:999px}
+
+.msg{padding:20px 0;border-bottom:1px solid #272727}
+.msg-inner{max-width:760px;margin:0 auto;padding:0 24px;display:flex;gap:14px;align-items:flex-start}
+.ava{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px}
+.ava-sys{background:#10a37f;color:#fff}
+.ava-s1{background:#1a2845;color:#4f8ef7;border:1px solid #4f8ef7}
+.ava-s2{background:#0d2e2a;color:#2dd4bf;border:1px solid #2dd4bf}
+.ava-jdg{background:#2a1e06;color:#f59e0b;border:1px solid #f59e0b}
+.msg-body{flex:1;min-width:0}
+.msg-who{font-size:13px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.c-sys{color:#10a37f}.c-s1{color:#4f8ef7}.c-s2{color:#2dd4bf}.c-jdg{color:#f59e0b}
+.badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;border:1px solid}
+.b-sys{color:#10a37f;border-color:#10a37f;background:#0a2218}
+.b-s1{color:#4f8ef7;border-color:#4f8ef7;background:#1a2845}
+.b-s2{color:#2dd4bf;border-color:#2dd4bf;background:#0d2e2a}
+.b-jdg{color:#f59e0b;border-color:#f59e0b;background:#2a1e06}
+.msg-txt{color:#d1d5db;line-height:1.75;font-size:14px;white-space:pre-wrap}
+.cursor{display:inline-block;width:2px;height:15px;background:#4f8ef7;vertical-align:text-bottom;margin-left:1px;animation:blink .7s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.phase-div{max-width:760px;margin:14px auto 2px;padding:0 24px;display:flex;align-items:center;gap:12px}
+.ph-line{flex:1;height:1px;background:#2f2f2f}
+.ph-lbl{font-size:11px;color:#555;white-space:nowrap}
+.winner-wrap{max-width:760px;margin:20px auto 8px;padding:0 24px}
+.winner-box{background:#2a2a2a;border:1px solid #f59e0b;border-radius:12px;padding:18px 22px;display:flex;align-items:center;gap:16px}
+.w-icon{font-size:28px}
+.w-name{font-size:15px;font-weight:600;color:#f59e0b}
+.w-sub{font-size:12px;color:#888;margin-top:3px}
+
+/* INPUT ZONE */
+.input-zone{flex-shrink:0;padding:0 0 18px;background:#212121;transition:padding .2s ease}
+.cfg-wrap{max-width:760px;margin:0 auto;background:#2f2f2f;border:1px solid #3a3a3a;border-radius:14px;overflow:hidden;transition:.2s ease}
+.cfg-wrap.compact .cfg-main{display:none}
+.cfg-wrap.compact{border-color:#353535}
+.cfg-main{display:block}
+.cfg-tabs{display:flex;border-bottom:1px solid #3a3a3a}
+.ct{flex:1;padding:10px 4px;text-align:center;font-size:12px;font-weight:500;color:#666;cursor:pointer;border-bottom:2px solid transparent;transition:.15s;background:transparent;border-top:none;border-left:none;border-right:none}
+.ct:hover{color:#ececec}
+.ct.on{color:#ececec;border-bottom-color:#4f8ef7}
+.cfg-pane{padding:16px;display:none;grid-template-columns:1fr 1fr;gap:12px}
+.cfg-pane.on{display:grid}
+.cfg-pane.solo{display:block !important}
+.cfg-pane.solo.on{display:block}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:11px;color:#888;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.f input{background:#1c1c1c;border:1px solid #3a3a3a;border-radius:8px;padding:10px 11px;color:#ececec;font-size:13px;outline:none;transition:border-color .15s}
+.f input:focus{border-color:#4f8ef7}
+.full{grid-column:1/-1}
+.rpills{display:flex;gap:7px;margin-top:4px;flex-wrap:wrap}
+.rp{width:36px;height:32px;border-radius:8px;border:1px solid #3a3a3a;background:transparent;color:#666;font-size:13px;cursor:pointer;transition:.15s}
+.rp:hover{border-color:#888;color:#ececec}
+.rp.on{border-color:#4f8ef7;background:#1a2845;color:#4f8ef7;font-weight:600}
+.start-bar{display:flex;align-items:center;padding:12px 16px;background:#272727;border-top:1px solid #3a3a3a;gap:12px}
+.toggle-btn{width:32px;height:32px;border-radius:8px;border:1px solid #3a3a3a;background:transparent;color:#bdbdbd;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.15s}
+.toggle-btn:hover{background:#323232;color:#fff}
+.chip{display:flex;align-items:center;gap:8px;font-size:12px;color:#8a8a8a;min-width:0}
+.chip-dot{width:7px;height:7px;border-radius:50%;background:#444;flex-shrink:0}
+.chip.busy .chip-dot{background:#4f8ef7;animation:pulse 1s ease-in-out infinite}
+.chip.done .chip-dot{background:#22c55e}
+.chip.error .chip-dot{background:#ef4444}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.bar-btns{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn-stop{background:transparent;color:#e05060;border:1px solid #e05060;border-radius:8px;padding:8px 16px;cursor:pointer;display:none;transition:.15s}
+.btn-stop:hover{background:#e05060;color:#fff}
+.btn-start{background:#10a37f;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:8px}
+.btn-start:hover{background:#0d8a6c}
+.btn-start:disabled{background:#2a2a2a;color:#555;cursor:not-allowed}
+.compact-summary{display:none;color:#8f8f8f;font-size:12px;padding:10px 16px;border-top:1px solid #343434;background:#242424}
+.cfg-wrap.compact .compact-summary{display:block}
+
+/* LM Studio config row */
+.lms-row{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#242424;border-bottom:1px solid #2f2f2f;flex-wrap:wrap}
+.lms-row label{font-size:11px;color:#666;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.lms-row input{flex:1;min-width:220px;background:#1c1c1c;border:1px solid #3a3a3a;border-radius:6px;padding:7px 10px;color:#ececec;font-size:12px;outline:none}
+.lms-row input:focus{border-color:#4f8ef7}
+.lms-status{font-size:11px;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.lms-ok{color:#22c55e;background:#0a2218;border:1px solid #22c55e}
+.lms-err{color:#ef4444;background:#2d0a0a;border:1px solid #ef4444}
+.lms-idle{color:#888;background:#2a2a2a;border:1px solid #444}
+.test-btn{background:transparent;border:1px solid #3a3a3a;color:#aaa;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:11px;white-space:nowrap;transition:.15s}
+.test-btn:hover{background:#2f2f2f;color:#fff}
+.model-hint{padding:0 16px 10px;color:#777;font-size:11px;background:#242424;border-bottom:1px solid #2f2f2f}
+
+@media (max-width: 900px){
+  .sidebar{width:230px}
+  .sb-topic{max-width:160px}
+}
+@media (max-width: 760px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;height:180px;border-right:none;border-bottom:1px solid #2f2f2f}
+  .history{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden}
+  .sb-item{min-width:210px;margin:0}
+  .cfg-pane{grid-template-columns:1fr}
+  .topbar-topic{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">⚔</div>
+      <span class="sb-logo-txt">Debate Arena</span>
+    </div>
+
+    <button class="sb-new" id="newDebateBtn" type="button">
+      <span style="font-size:18px;line-height:1">+</span> New Debate
+    </button>
+
+    <div class="sb-label">Debates</div>
+    <div class="history" id="historyList"></div>
+
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-ava">U</div>
+        <span style="font-size:13px;font-weight:500;">Local User</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="model-pill">⚔ AI Debate Arena</div>
+      <div class="topbar-topic" id="topbarTopic">No debate selected</div>
+      <div class="topbar-right">
+        <button class="tb-btn" title="Save transcript" id="saveBtn" type="button">↓</button>
+      </div>
+    </div>
+
+    <div class="chat" id="chat">
+      <div class="welcome" id="welcome">
+        <div class="wlc-icon">⚔️</div>
+        <div class="wlc-h">AI Debate Arena</div>
+        <div class="wlc-sub">Set your topic, choose both speakers, and start the debate. Make sure LM Studio is running with the local server enabled.</div>
+        <div class="wlc-note">Powered by your local LM Studio instance — no data leaves your machine.</div>
+      </div>
+    </div>
+
+    <div class="input-zone">
+      <div class="cfg-wrap" id="cfgWrap">
+        <div class="lms-row">
+          <label>LM Studio</label>
+          <input id="f-lmsurl" value="http://localhost:1234" placeholder="http://localhost:1234" />
+          <button class="test-btn" id="testBtn" type="button">Test</button>
+          <span class="lms-status lms-idle" id="lmsStatus">Idle</span>
+        </div>
+        <datalist id="modelSuggestions"></datalist>
+
+        <div class="cfg-main" id="cfgMain">
+          <div class="cfg-tabs">
+            <button class="ct" type="button" data-tab="s1">Speaker 1</button>
+            <button class="ct" type="button" data-tab="s2">Speaker 2</button>
+          </div>
+
+          <div class="cfg-pane solo on" id="pane-topic">
+            <div class="f">
+              <label>Debate Topic</label>
+              <input id="f-topic" placeholder="Enter the exact debate topic you want..." />
+            </div>
+          </div>
+
+          <div class="cfg-pane" id="pane-s1">
+            <div class="f"><label>Name</label><input id="f-n1" value="Athena" /></div>
+            <div class="f"><label>Model ID</label><input id="f-m1" value="" list="modelSuggestions" placeholder="Pick a loaded LM Studio model" /></div>
+            <div class="f full"><label>Stance</label><input id="f-st1" value="Argue in favor of the topic" /></div>
+            <div class="f full"><label>Personality</label><input id="f-p1" value="calm, logical, tactical" /></div>
+          </div>
+
+          <div class="cfg-pane" id="pane-s2">
+            <div class="f"><label>Name</label><input id="f-n2" value="Dante" /></div>
+            <div class="f"><label>Model ID</label><input id="f-m2" value="" list="modelSuggestions" placeholder="Pick a loaded LM Studio model" /></div>
+            <div class="f full"><label>Stance</label><input id="f-st2" value="Argue against the topic" /></div>
+            <div class="f full"><label>Personality</label><input id="f-p2" value="passionate, witty, aggressive" /></div>
+          </div>
+
+          <div class="cfg-pane solo" id="pane-opts">
+            <div class="f">
+              <label>Rebuttal Rounds</label>
+              <div class="rpills" id="roundPills">
+                <button class="rp on" type="button" data-round="1">1</button>
+                <button class="rp" type="button" data-round="2">2</button>
+                <button class="rp" type="button" data-round="3">3</button>
+                <button class="rp" type="button" data-round="4">4</button>
+                <button class="rp" type="button" data-round="5">5</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="compact-summary" id="compactSummary">Configuration collapsed.</div>
+
+        <div class="start-bar">
+          <button class="toggle-btn" id="toggleCfgBtn" type="button" aria-label="Collapse or expand settings">▾</button>
+          <div class="chip" id="chip">
+            <div class="chip-dot"></div>
+            <span id="chipTxt">Ready — configure and start your debate</span>
+          </div>
+          <div class="bar-btns">
+            <button class="btn-stop" id="btnStop" type="button">■ Stop</button>
+            <button class="btn-start" id="btnStart" type="button">▶ Start Debate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'debateArenaHistory_v4';
+let R = 1;
+let running = false;
+let stopped = false;
+let currentDebateId = null;
+let debateHistory = loadHistory();
+let availableModels = [];
+let activeAbortController = null;
+let autoSaveTimer = null;
+
+const $ = (id) => document.getElementById(id);
+const chat = $('chat');
+let userScrolledUp = false;
+
+chat.addEventListener('scroll', () => {
+  userScrolledUp = !isNearBottom();
+});
+const historyList = $('historyList');
+const cfgWrap = $('cfgWrap');
+
+function lmsBase() {
+  return ($('f-lmsurl').value || 'http://localhost:1234').trim().replace(/\/$/, '');
+}
+
+function getDefaultModel() {
+  return availableModels[0] || '';
+}
+
+function fillModelInputs(models) {
+  const list = $('modelSuggestions');
+  list.innerHTML = models.map(id => `<option value="${escapeHtml(id)}"></option>`).join('');
+  const defaultModel = models[0] || '';
+
+  if (!$('f-m1').value.trim() || $('f-m1').value === 'local-model') $('f-m1').value = defaultModel;
+  if (!$('f-m2').value.trim() || $('f-m2').value === 'local-model') $('f-m2').value = defaultModel;
+}
+
+async function fetchModels() {
+  const res = await fetch(`${lmsBase()}/v1/models`, { signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const models = (data.data || []).map(m => m.id).filter(Boolean);
+  availableModels = models;
+  fillModelInputs(models);
+  return models;
+}
+
+async function testConnection() {
+  const statusEl = $('lmsStatus');
+  statusEl.textContent = 'Testing…';
+  statusEl.className = 'lms-status lms-idle';
+  try {
+    const models = await fetchModels();
+    statusEl.textContent = '✓ Connected';
+    statusEl.className = 'lms-status lms-ok';
+    setChip(models.length ? `Connected — ${models.length} model${models.length === 1 ? '' : 's'} found` : 'Connected — no loaded model found', models.length ? 'done' : 'error');
+    updateCompactSummary();
+  } catch (e) {
+    statusEl.textContent = '✗ No connection';
+    statusEl.className = 'lms-status lms-err';
+    $('modelHint').textContent = 'Could not reach LM Studio. Make sure local server is enabled.';
+    setChip(`Cannot reach LM Studio at ${lmsBase()}`, 'error');
+  }
+}
+
+async function streamFromLMS(el, model, systemPrompt, userPrompt, conversationHistory = []) {
+  if (stopped) return '';
+
+  if (!model) throw new Error('No model selected. Press Test and choose a loaded model.');
+
+  const messages = [
+    { role: 'system', content: systemPrompt },
+    ...conversationHistory,
+    { role: 'user', content: userPrompt }
+  ];
+
+  activeAbortController = new AbortController();
+  let fullText = '';
+
+  const res = await fetch(`${lmsBase()}/v1/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      messages,
+      stream: true,
+      temperature: 0.8,
+      max_tokens: 512
+    }),
+    signal: activeAbortController.signal
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`LM Studio error ${res.status}: ${errText}`);
+  }
+
+  if (!res.body) throw new Error('No response body returned by LM Studio.');
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  const cur = document.createElement('span');
+  cur.className = 'cursor';
+  el.appendChild(cur);
+
+  let buffer = '';
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (stopped) {
+        await reader.cancel();
+        break;
+      }
+
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split('\n\n');
+      buffer = events.pop() || '';
+
+      for (const event of events) {
+        const lines = event.split('\n');
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const raw = line.slice(5).trim();
+          if (!raw || raw === '[DONE]') continue;
+          let parsed;
+          try {
+            parsed = JSON.parse(raw);
+          } catch {
+            continue;
+          }
+          const token = parsed.choices?.[0]?.delta?.content || '';
+          if (token) {
+            fullText += token;
+            el.insertBefore(document.createTextNode(token), cur);
+            if (!userScrolledUp) {
+                chat.scrollTop = chat.scrollHeight;
+                }
+          }
+        }
+      }
+    }
+  } finally {
+    cur.remove();
+    activeAbortController = null;
+  }
+
+  return fullText.trim();
+}
+
+function buildSpeakerSystem(name, opponentName, stance, opponentStance, personality, topic) {
+  return `You are ${name}, engaged in a LIVE debate against ${opponentName}.
+
+Topic: "${topic}"
+
+Your stance: ${stance}
+Opponent stance: ${opponentStance}
+
+Personality: ${personality}
+
+CRITICAL RULES:
+- You are in a DIRECT 1v1 debate with ${opponentName}.
+- You MUST reference ${opponentName} directly in your responses.
+- You MUST challenge, mock, and take clever jabs at ${opponentName}'s worldview, logic, or identity.
+- If applicable, make jokes about what ${opponentName} represents (their ideology, style, or character).
+- Be witty, sharp, and slightly aggressive — like a real debate, not polite AI talk.
+- DO NOT be generic. Make it PERSONAL.
+
+Debate style:
+- 1–2 sentences max.
+- Punchy, confident, slightly cocky.
+- No fluff.
+
+Forbidden:
+- Do NOT say you're an AI
+- Do NOT break character
+- Do NOT ignore your opponent
+
+You are trying to WIN — not just respond.`;
+}
+
+function buildJudgeSystem(n1, n2, topic) {
+  return `You are an impartial debate judge evaluating a formal debate between ${n1} and ${n2} on the topic: "${topic}".
+Analyze both sides fairly. Consider:
+- Logical consistency
+- Quality of arguments and evidence cited
+- Directness in addressing the topic
+- Persuasiveness and clarity
+Deliver a verdict naming a winner and explaining why in 4–6 sentences. Be decisive.`;
+}
+
+function buildOpeningPrompt(name, stance, topic) {
+  return `Give your opening statement for the debate on: "${topic}". Your stance: ${stance}. Present your strongest initial argument.`;
+}
+
+function buildRebuttalPrompt(name, opponentName, stance, topic, opponentLastSaid, roundNum) {
+  return `Round ${roundNum} rebuttal.
+
+Topic: "${topic}"
+
+${opponentName} just said:
+"${opponentLastSaid}"
+
+Instructions:
+- Directly attack ${opponentName}'s argument
+- Call out weaknesses, contradictions, or stupidity
+- Make at least one clever jab or insult tied to their position or identity
+- Reinforce why YOU are right
+
+Stay in character. Be sharp.`;
+}
+
+function buildClosingPrompt(name, stance, topic) {
+  return `Give your closing statement for the debate on: "${topic}". Your stance: ${stance}. Summarize why your side has won this debate.`;
+}
+
+function buildJudgePrompt(transcript) {
+  return `Here is the full debate transcript:\n\n${transcript}\n\nPlease deliver your verdict. Who won and why?`;
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function persistHistory() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(debateHistory.slice(0, 50)));
+}
+
+function uid() {
+  return 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+}
+
+function formatDate(ts) {
+  return new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function strip(html) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  return tmp.textContent || tmp.innerText || '';
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function renderHistory() {
+  if (!debateHistory.length) {
+    historyList.innerHTML = '<div class="empty-history">No debates saved yet. Start one and it will show up here.</div>';
+    return;
+  }
+  historyList.innerHTML = debateHistory.map(item => {
+    const active = item.id === currentDebateId ? ' on' : '';
+    const dot = item.status === 'done' ? '#22c55e' : item.status === 'stopped' ? '#ef4444' : '#4f8ef7';
+    return `
+      <div class="sb-item${active}" data-id="${item.id}">
+        <span class="sb-dot" style="background:${dot}"></span>
+        <div class="sb-meta">
+          <div class="sb-topic">${escapeHtml(item.topic || 'Untitled debate')}</div>
+          <div class="sb-sub">${escapeHtml(item.speakers?.[0] || 'Speaker 1')} vs ${escapeHtml(item.speakers?.[1] || 'Speaker 2')} · ${item.rounds || 1} round${(item.rounds || 1) > 1 ? 's' : ''}</div>
+          <div class="sb-sub">${item.status === 'done' ? 'Saved' : item.status === 'stopped' ? 'Stopped' : 'Draft'} · ${formatDate(item.updatedAt)}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+    historyList.querySelectorAll('.sb-item').forEach(el => {
+    const id = el.dataset.id;
+
+    // Left click = open
+    el.addEventListener('click', () => openDebate(id));
+
+    // Right click = delete menu
+    el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+
+        const confirmDelete = confirm('Delete this debate?');
+        if (confirmDelete) {
+        deleteDebate(id);
+        }
+    });
+    });
+}
+
+function deleteDebate(id) {
+  debateHistory = debateHistory.filter(d => d.id !== id);
+
+  if (currentDebateId === id) {
+    currentDebateId = null;
+    chat.innerHTML = '';
+    showWelcome(true);
+    setChip('Debate deleted');
+  }
+
+  persistHistory();
+  renderHistory();
+}
+
+function getConfig() {
+  return {
+    topic: $('f-topic').value.trim(),
+    n1: $('f-n1').value.trim() || 'Speaker 1',
+    m1: $('f-m1').value.trim() || getDefaultModel(),
+    st1: $('f-st1').value.trim() || 'Argue in favor of the topic',
+    p1: $('f-p1').value.trim(),
+    n2: $('f-n2').value.trim() || 'Speaker 2',
+    m2: $('f-m2').value.trim() || getDefaultModel(),
+    st2: $('f-st2').value.trim() || 'Argue against the topic',
+    p2: $('f-p2').value.trim(),
+    rounds: R,
+    lmsUrl: $('f-lmsurl').value.trim()
+  };
+}
+
+function setConfig(cfg = {}) {
+  $('f-topic').value = cfg.topic || '';
+  $('f-n1').value = cfg.n1 || 'Athena';
+  $('f-m1').value = cfg.m1 || getDefaultModel();
+  $('f-st1').value = cfg.st1 || 'Argue in favor of the topic';
+  $('f-p1').value = cfg.p1 || 'calm, logical, tactical';
+  $('f-n2').value = cfg.n2 || 'Dante';
+  $('f-m2').value = cfg.m2 || getDefaultModel();
+  $('f-st2').value = cfg.st2 || 'Argue against the topic';
+  $('f-p2').value = cfg.p2 || 'passionate, witty, aggressive';
+  if (cfg.lmsUrl) $('f-lmsurl').value = cfg.lmsUrl;
+  setR(cfg.rounds || 1);
+  updateCompactSummary();
+}
+
+function setChip(text, state = '') {
+  $('chipTxt').textContent = text;
+  $('chip').className = 'chip' + (state ? ' ' + state : '');
+}
+
+function isNearBottom() {
+  const threshold = 80; // px buffer
+  return chat.scrollHeight - chat.scrollTop - chat.clientHeight < threshold;
+}
+
+function updateCompactSummary() {
+  const cfg = getConfig();
+  $('compactSummary').textContent = `${cfg.topic || 'Untitled debate'} · ${cfg.n1} vs ${cfg.n2} · ${cfg.rounds} round${cfg.rounds > 1 ? 's' : ''}`;
+  $('topbarTopic').textContent = cfg.topic || 'No debate selected';
+  queueDraftSave();
+}
+
+function tab(id) {
+  document.querySelectorAll('.ct').forEach(t => t.classList.toggle('on', t.dataset.tab === id));
+  document.querySelectorAll('.cfg-pane').forEach(p => p.classList.remove('on'));
+  $('pane-' + id).classList.add('on');
+}
+
+function setR(n) {
+  R = n;
+  document.querySelectorAll('.rp').forEach(b => b.classList.toggle('on', Number(b.dataset.round) === n));
+  updateCompactSummary();
+}
+
+function collapseConfig(force) {
+  const shouldCompact = typeof force === 'boolean' ? force : !cfgWrap.classList.contains('compact');
+  cfgWrap.classList.toggle('compact', shouldCompact);
+  $('toggleCfgBtn').textContent = shouldCompact ? '^' : '▾';
+  $('toggleCfgBtn').setAttribute('aria-label', shouldCompact ? 'Expand settings' : 'Collapse settings');
+}
+
+function showWelcome(show) {
+  const welcome = $('welcome');
+  if (show) {
+    if (!welcome) {
+      const div = document.createElement('div');
+      div.className = 'welcome';
+      div.id = 'welcome';
+      div.innerHTML = `
+        <div class="wlc-icon">⚔️</div>
+        <div class="wlc-h">AI Debate Arena</div>
+        <div class="wlc-sub">Set your topic, choose both speakers, and start the debate. Make sure LM Studio is running with the local server enabled.</div>
+        <div class="wlc-note">Powered by your local LM Studio instance — no data leaves your machine.</div>`;
+      chat.innerHTML = '';
+      chat.appendChild(div);
+    }
+  } else if (welcome) {
+    welcome.remove();
+  }
+}
+
+function addDivider(label) {
+  const d = document.createElement('div');
+  d.className = 'phase-div';
+  d.innerHTML = `<div class="ph-line"></div><div class="ph-lbl">${escapeHtml(label)}</div><div class="ph-line"></div>`;
+  chat.appendChild(d);
+}
+
+function addMsg(name, initials, avaCls, whoCls, badge, badgeCls) {
+  const id = 'txt' + Date.now() + Math.random().toString(36).slice(2);
+  const w = document.createElement('div');
+  w.className = 'msg';
+  w.innerHTML = `
+    <div class="msg-inner">
+      <div class="ava ${avaCls}">${escapeHtml(initials)}</div>
+      <div class="msg-body">
+        <div class="msg-who ${whoCls}">${escapeHtml(name)}<span class="badge ${badgeCls}">${escapeHtml(badge)}</span></div>
+        <div class="msg-txt" id="${id}"></div>
+      </div>
+    </div>`;
+  chat.appendChild(w);
+  if (!userScrolledUp) {
+  chat.scrollTop = chat.scrollHeight;
+}
+  return $(id);
+}
+
+function sl(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function saveOrUpdateDebate(partial) {
+  const existingIndex = debateHistory.findIndex(x => x.id === partial.id);
+  if (existingIndex >= 0) {
+    debateHistory[existingIndex] = { ...debateHistory[existingIndex], ...partial };
+  } else {
+    debateHistory.unshift(partial);
+  }
+  debateHistory.sort((a, b) => b.updatedAt - a.updatedAt);
+  persistHistory();
+  renderHistory();
+}
+
+function ensureDraftDebate(cfg) {
+  const now = Date.now();
+  if (!currentDebateId) currentDebateId = uid();
+
+  const existing = debateHistory.find(x => x.id === currentDebateId);
+  saveOrUpdateDebate({
+    id: currentDebateId,
+    topic: cfg.topic,
+    config: cfg,
+    speakers: [cfg.n1, cfg.n2],
+    rounds: cfg.rounds,
+    transcriptHtml: existing?.transcriptHtml || '',
+    status: existing?.status && existing.status !== 'done' ? existing.status : 'draft',
+    winner: existing?.winner || null,
+    createdAt: existing?.createdAt || now,
+    updatedAt: now
+  });
+}
+
+function queueDraftSave() {
+  if (running) return;
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    const cfg = getConfig();
+    if (!cfg.topic && !cfg.n1 && !cfg.n2) return;
+    ensureDraftDebate(cfg);
+  }, 250);
+}
+
+function openDebate(id) {
+  const item = debateHistory.find(x => x.id === id);
+  if (!item) return;
+  stopDebate(true);
+  currentDebateId = id;
+  setConfig(item.config || {});
+  updateCompactSummary();
+  $('topbarTopic').textContent = item.topic || 'Untitled debate';
+  chat.innerHTML = item.transcriptHtml || '';
+  if (!item.transcriptHtml) showWelcome(true);
+  setChip(item.status === 'done' ? 'Loaded saved debate' : item.status === 'stopped' ? 'Loaded stopped debate' : 'Loaded draft debate', item.status === 'done' ? 'done' : '');
+  renderHistory();
+}
+
+function clearForNewDebate() {
+  stopDebate(true);
+  currentDebateId = uid();
+  setConfig({ topic: '', rounds: 1, m1: getDefaultModel(), m2: getDefaultModel() });
+  chat.innerHTML = '';
+  showWelcome(true);
+  collapseConfig(false);
+  setChip('Ready — configure and start your debate');
+  $('topbarTopic').textContent = 'No debate selected';
+  queueDraftSave();
+  renderHistory();
+}
+
+async function hydrateInitialState() {
+  renderHistory();
+  setConfig({ topic: '', rounds: 1, m1: getDefaultModel(), m2: getDefaultModel() });
+  updateCompactSummary();
+  try { await testConnection(); } catch {}
+  if (debateHistory.length) openDebate(debateHistory[0].id);
+  else showWelcome(true);
+}
+
+function detectWinner(judgeText, cfg) {
+  const text = judgeText.toLowerCase();
+
+  const names = [cfg.n1, cfg.n2];
+
+  // Strong pattern match FIRST (this fixes your issue)
+  const match = judgeText.match(/(?:winner|verdict)\s*[:\-]\s*(.+)/i);
+  if (match) {
+    const found = match[1].trim().toLowerCase();
+    for (const n of names) {
+      if (found.includes(n.toLowerCase())) return n;
+    }
+  }
+
+  // Secondary: count mentions
+  const score = {};
+  for (const n of names) {
+    const safe = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    score[n] = (text.match(new RegExp(safe, 'g')) || []).length;
+  }
+
+  if (score[cfg.n1] > score[cfg.n2]) return cfg.n1;
+  if (score[cfg.n2] > score[cfg.n1]) return cfg.n2;
+
+  // Final fallback
+  return cfg.n1;
+}
+
+async function startDebate() {
+  if (running) return;
+  const cfg = getConfig();
+  if (!cfg.topic) {
+    setChip('Enter a topic first', 'error');
+    tab('topic');
+    $('f-topic').focus();
+    return;
+  }
+  if (!cfg.m1 || !cfg.m2) {
+    setChip('Press Test, then choose a loaded model for both speakers', 'error');
+    return;
+  }
+
+  running = true;
+  stopped = false;
+  showWelcome(false);
+  collapseConfig(true);
+  ensureDraftDebate(cfg);
+  updateCompactSummary();
+
+  $('btnStart').disabled = true;
+  $('btnStop').style.display = 'block';
+  setChip('Connecting to LM Studio…', 'busy');
+  chat.innerHTML = '';
+
+  const i1 = cfg.n1.slice(0, 2).toUpperCase();
+  const i2 = cfg.n2.slice(0, 2).toUpperCase();
+    const sys1 = buildSpeakerSystem(
+    cfg.n1,
+    cfg.n2,
+    cfg.st1,
+    cfg.st2,
+    cfg.p1,
+    cfg.topic
+    );
+
+    const sys2 = buildSpeakerSystem(
+    cfg.n2,
+    cfg.n1,
+    cfg.st2,
+    cfg.st1,
+    cfg.p2,
+    cfg.topic
+    );
+  const sysJudge = buildJudgeSystem(cfg.n1, cfg.n2, cfg.topic);
+  const hist1 = [];
+  const hist2 = [];
+  const transcriptLines = [];
+  let winner = null;
+
+  const sysEl = addMsg('Debate Arena', '⚔', 'ava-sys', 'c-sys', 'Live', 'b-sys');
+  sysEl.textContent = `Starting: "${cfg.topic}"\n${cfg.n1} (${cfg.m1}) vs ${cfg.n2} (${cfg.m2}) · ${cfg.rounds} rebuttal round${cfg.rounds > 1 ? 's' : ''}`;
+  await sl(150);
+
+  try {
+    addDivider('Opening Statements');
+
+    if (!stopped) {
+      setChip(`${cfg.n1} is composing opening…`, 'busy');
+      const el1 = addMsg(cfg.n1, i1, 'ava-s1', 'c-s1', 'Opening', 'b-s1');
+      const prompt1 = buildOpeningPrompt(cfg.n1, cfg.st1, cfg.topic);
+      const text1 = await streamFromLMS(el1, cfg.m1, sys1, prompt1, []);
+      hist1.push({ role: 'user', content: prompt1 }, { role: 'assistant', content: text1 });
+      transcriptLines.push(`${cfg.n1} (Opening): ${text1}`);
+      await sl(150);
+    }
+
+    if (!stopped) {
+      setChip(`${cfg.n2} is composing opening…`, 'busy');
+      const el2 = addMsg(cfg.n2, i2, 'ava-s2', 'c-s2', 'Opening', 'b-s2');
+      const prompt2 = buildOpeningPrompt(cfg.n2, cfg.st2, cfg.topic);
+      const text2 = await streamFromLMS(el2, cfg.m2, sys2, prompt2, []);
+      hist2.push({ role: 'user', content: prompt2 }, { role: 'assistant', content: text2 });
+      transcriptLines.push(`${cfg.n2} (Opening): ${text2}`);
+      await sl(150);
+    }
+
+    for (let r = 1; r <= cfg.rounds && !stopped; r++) {
+      addDivider(`Rebuttal — Round ${r}`);
+      const last2 = transcriptLines.filter(l => l.startsWith(cfg.n2)).pop() || '';
+      const last1 = transcriptLines.filter(l => l.startsWith(cfg.n1)).pop() || '';
+
+        if (!stopped) {
+        setChip(`${cfg.n1} is composing rebuttal ${r}…`, 'busy');
+        const el1 = addMsg(cfg.n1, i1, 'ava-s1', 'c-s1', 'Rebuttal', 'b-s1');
+
+        const prompt1 = buildRebuttalPrompt(
+            cfg.n1,
+            cfg.n2, // opponent
+            cfg.st1,
+            cfg.topic,
+            last2.replace(/^[^:]+: /, ''),
+            r
+        );
+
+        const text1 = await streamFromLMS(el1, cfg.m1, sys1, prompt1, hist1);
+
+        hist1.push({ role: 'user', content: prompt1 }, { role: 'assistant', content: text1 });
+        transcriptLines.push(`${cfg.n1} (Rebuttal ${r}): ${text1}`);
+        await sl(150);
+        }
+
+        if (!stopped) {
+        setChip(`${cfg.n2} is composing rebuttal ${r}…`, 'busy');
+        const el2 = addMsg(cfg.n2, i2, 'ava-s2', 'c-s2', 'Rebuttal', 'b-s2');
+
+        const prompt2 = buildRebuttalPrompt(
+            cfg.n2,
+            cfg.n1, // 🔥 THIS WAS THE MISSING PIECE
+            cfg.st2,
+            cfg.topic,
+            last1.replace(/^[^:]+: /, ''),
+            r
+        );
+
+        const text2 = await streamFromLMS(el2, cfg.m2, sys2, prompt2, hist2);
+
+        hist2.push({ role: 'user', content: prompt2 }, { role: 'assistant', content: text2 });
+        transcriptLines.push(`${cfg.n2} (Rebuttal ${r}): ${text2}`);
+        await sl(150);
+        }
+    }
+
+    if (!stopped) {
+      addDivider('Closing Statements');
+      setChip(`${cfg.n1} is composing closing…`, 'busy');
+      const elC1 = addMsg(cfg.n1, i1, 'ava-s1', 'c-s1', 'Closing', 'b-s1');
+      const closePrompt1 = buildClosingPrompt(cfg.n1, cfg.st1, cfg.topic);
+      const closeText1 = await streamFromLMS(elC1, cfg.m1, sys1, closePrompt1, hist1);
+      transcriptLines.push(`${cfg.n1} (Closing): ${closeText1}`);
+      await sl(150);
+    }
+
+    if (!stopped) {
+      setChip(`${cfg.n2} is composing closing…`, 'busy');
+      const elC2 = addMsg(cfg.n2, i2, 'ava-s2', 'c-s2', 'Closing', 'b-s2');
+      const closePrompt2 = buildClosingPrompt(cfg.n2, cfg.st2, cfg.topic);
+      const closeText2 = await streamFromLMS(elC2, cfg.m2, sys2, closePrompt2, hist2);
+      transcriptLines.push(`${cfg.n2} (Closing): ${closeText2}`);
+      await sl(150);
+    }
+
+    if (!stopped) {
+      addDivider('Judge Verdict');
+      setChip('Judge is deliberating…', 'busy');
+      const elJ = addMsg('Judge', 'J', 'ava-jdg', 'c-jdg', 'Verdict', 'b-jdg');
+      const judgePrompt = buildJudgePrompt(transcriptLines.join('\n\n'));
+      const judgeModel = cfg.m1;
+      const judgeText = await streamFromLMS(elJ, judgeModel, sysJudge, judgePrompt, []);
+      winner = detectWinner(judgeText, cfg);
+      await sl(150);
+    }
+  } catch (err) {
+    if (!stopped) {
+      const message = err?.name === 'AbortError' ? 'Request stopped.' : err.message;
+      setChip(`Error: ${message}`, 'error');
+      const errEl = addMsg('System', '!', 'ava-sys', 'c-sys', 'Error', 'b-sys');
+      errEl.textContent = `Failed to get response from LM Studio:\n${message}\n\nMake sure LM Studio is running, local server is enabled, and the model ID exists.`;
+      saveOrUpdateDebate({
+        id: currentDebateId,
+        topic: cfg.topic,
+        config: cfg,
+        speakers: [cfg.n1, cfg.n2],
+        rounds: cfg.rounds,
+        transcriptHtml: chat.innerHTML,
+        status: 'stopped',
+        updatedAt: Date.now()
+      });
+    }
+    $('btnStart').disabled = false;
+    $('btnStop').style.display = 'none';
+    running = false;
+    return;
+  }
+
+  if (!stopped && winner) {
+    const w = document.createElement('div');
+    w.className = 'winner-wrap';
+    w.innerHTML = `<div class="winner-box"><div class="w-icon">🏆</div><div><div class="w-name">Winner: ${escapeHtml(winner)}</div><div class="w-sub">The judge has delivered the final verdict</div></div></div>`;
+    chat.appendChild(w);
+    if (!userScrolledUp) {
+  chat.scrollTop = chat.scrollHeight;
+}
+    setChip('Debate complete', 'done');
+    saveOrUpdateDebate({
+      id: currentDebateId,
+      topic: cfg.topic,
+      config: cfg,
+      speakers: [cfg.n1, cfg.n2],
+      rounds: cfg.rounds,
+      transcriptHtml: chat.innerHTML,
+      status: 'done',
+      winner,
+      updatedAt: Date.now()
+    });
+  } else if (stopped) {
+    setChip('Stopped');
+    saveOrUpdateDebate({
+      id: currentDebateId,
+      topic: cfg.topic,
+      config: cfg,
+      speakers: [cfg.n1, cfg.n2],
+      rounds: cfg.rounds,
+      transcriptHtml: chat.innerHTML,
+      status: 'stopped',
+      updatedAt: Date.now()
+    });
+  }
+
+  $('btnStart').disabled = false;
+  $('btnStop').style.display = 'none';
+  running = false;
+}
+
+function stopDebate(silent = false) {
+  stopped = true;
+  running = false;
+  if (activeAbortController) activeAbortController.abort();
+  $('btnStart').disabled = false;
+  $('btnStop').style.display = 'none';
+  if (!silent) setChip('Stopped');
+}
+
+function saveTranscript() {
+  const text = strip(chat.innerHTML).trim();
+  if (!text) { setChip('Nothing to save yet', 'error'); return; }
+  const out = 'AI DEBATE ARENA TRANSCRIPT\n' + '='.repeat(50) + '\n\n' + text;
+  const b = new Blob([out], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = ((getConfig().topic || 'debate_transcript').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'debate_transcript') + '.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$('newDebateBtn').addEventListener('click', clearForNewDebate);
+$('btnStart').addEventListener('click', startDebate);
+$('btnStop').addEventListener('click', () => stopDebate(false));
+$('saveBtn').addEventListener('click', saveTranscript);
+$('toggleCfgBtn').addEventListener('click', () => collapseConfig());
+$('testBtn').addEventListener('click', testConnection);
+document.querySelectorAll('.ct').forEach(btn => btn.addEventListener('click', () => tab(btn.dataset.tab)));
+document.querySelectorAll('.rp').forEach(btn => btn.addEventListener('click', () => setR(Number(btn.dataset.round))));
+['f-topic', 'f-n1', 'f-m1', 'f-st1', 'f-p1', 'f-n2', 'f-m2', 'f-st2', 'f-p2', 'f-lmsurl'].forEach(id =>
+  $(id).addEventListener('input', updateCompactSummary));
+$('f-topic').addEventListener('keydown', e => { if (e.key === 'Enter') startDebate(); });
+
+hydrateInitialState();
+</script>
+</body>
+</html>
